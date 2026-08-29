@@ -3,16 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Greeting Widget</title>
+<title>Flip Clock Widget</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
   :root{
-    --bg: #F6F7F9;
-    --card: #FFFFFF;
-    --ink: #23262B;
-    --sub: #8A8F98;
-    --accent: #5B7C99;
-    --accent-soft: #E4EBF1;
-    --line: #E7E9EC;
+    --page-bg: #191919;
+    --flap: #212121;
+    --flap-shade: #1B1B1B;
+    --hinge: rgba(0,0,0,0.55);
+    --digit: #E7E5E0;
+    --greeting: #D8D5CE;
+    --sub: #79766F;
   }
 
   *{ box-sizing: border-box; }
@@ -21,141 +23,190 @@
     margin: 0;
     padding: 0;
     height: 100%;
-    background: #191919;
+    background: var(--page-bg);
   }
 
   body{
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    padding: 12px;
+    padding: 20px;
   }
 
-  .card{
-    position: relative;
-    width: 100%;
-    max-width: 480px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 26px 30px;
-    overflow: hidden;
+  .widget{
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 20px;
   }
 
-  .card::before{
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: var(--accent);
-  }
-
-  .icon{
-    flex: 0 0 auto;
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    background: var(--accent-soft);
+  .display{
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 4px;
   }
 
-  .icon svg{
-    width: 24px;
-    height: 24px;
+  .flap{
+    position: relative;
+    width: 52px;
+    height: 78px;
+    perspective: 300px;
+  }
+
+  .flap-inner{
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(.6,0,.4,1);
+  }
+
+  .face{
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--flap);
+  }
+
+  .face::after{
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    height: 1px;
+    background: var(--hinge);
+  }
+
+  .face.back{ transform: rotateX(180deg); }
+
+  .digit{
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    font-size: 36px;
+    color: var(--digit);
+    letter-spacing: -0.02em;
+  }
+
+  .colon{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 78px;
+    padding: 0 4px;
+  }
+  .colon span{
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--sub);
+  }
+
+  .ampm{
+    margin-left: 8px;
+    align-self: flex-end;
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--sub);
   }
 
   .text{
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
+    text-align: center;
   }
 
   .greeting{
-    font-size: 20px;
+    font-size: 15px;
     font-weight: 600;
-    color: var(--ink);
+    color: var(--greeting);
     letter-spacing: -0.01em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
-  .date{
-    font-size: 14px;
+  .subdate{
+    margin-top: 4px;
+    font-size: 12.5px;
     font-weight: 400;
     color: var(--sub);
-    letter-spacing: 0.01em;
   }
 
-  @media (max-width: 360px){
-    .card{ padding: 20px; gap: 14px; }
-    .greeting{ font-size: 17px; }
-    .date{ font-size: 12.5px; }
+  @media (max-width: 340px){
+    .flap{ width: 42px; height: 64px; }
+    .digit{ font-size: 28px; }
+    .colon{ height: 64px; }
   }
 </style>
 </head>
 <body>
 
-  <div class="card">
-    <div class="icon" id="icon"></div>
+  <div class="widget">
+    <div class="display" id="display">
+      <div class="flap" id="h1"><div class="flap-inner"><div class="face front"><span class="digit">0</span></div><div class="face back"><span class="digit">0</span></div></div></div>
+      <div class="flap" id="h2"><div class="flap-inner"><div class="face front"><span class="digit">0</span></div><div class="face back"><span class="digit">0</span></div></div></div>
+      <div class="colon"><span></span><span></span></div>
+      <div class="flap" id="m1"><div class="flap-inner"><div class="face front"><span class="digit">0</span></div><div class="face back"><span class="digit">0</span></div></div></div>
+      <div class="flap" id="m2"><div class="flap-inner"><div class="face front"><span class="digit">0</span></div><div class="face back"><span class="digit">0</span></div></div></div>
+      <div class="ampm" id="ampm">AM</div>
+    </div>
+
     <div class="text">
       <div class="greeting" id="greeting">Good morning, Maurizio</div>
-      <div class="date" id="date">Loading...</div>
+      <div class="subdate" id="date">Loading</div>
     </div>
   </div>
 
 <script>
-  // ---- Customize here ----
   const NAME = "Maurizio";
-  // -------------------------
 
-  const sunIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="#5B7C99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="12" r="4.5"></circle>
-    <line x1="12" y1="2.5" x2="12" y2="5"></line>
-    <line x1="12" y1="19" x2="12" y2="21.5"></line>
-    <line x1="4.2" y1="4.2" x2="6" y2="6"></line>
-    <line x1="18" y1="18" x2="19.8" y2="19.8"></line>
-    <line x1="2.5" y1="12" x2="5" y2="12"></line>
-    <line x1="19" y1="12" x2="21.5" y2="12"></line>
-    <line x1="4.2" y1="19.8" x2="6" y2="18"></line>
-    <line x1="18" y1="6" x2="19.8" y2="4.2"></line>
-  </svg>`;
-
-  const duskIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="#5B7C99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M17.5 8.5a5.5 5.5 0 0 0-9.9-3.3"></path>
-    <path d="M4 14.5a6 6 0 0 1 11.3-2.8"></path>
-    <line x1="2.5" y1="18" x2="21.5" y2="18"></line>
-    <line x1="5" y1="21" x2="19" y2="21"></line>
-  </svg>`;
-
-  const moonIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="#5B7C99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path>
-  </svg>`;
+  function setDigit(flapEl, newVal){
+    const front = flapEl.querySelector('.face.front .digit');
+    const back = flapEl.querySelector('.face.back .digit');
+    if (front.textContent === newVal) return;
+    back.textContent = newVal;
+    const inner = flapEl.querySelector('.flap-inner');
+    inner.style.transform = 'rotateX(-180deg)';
+    inner.addEventListener('transitionend', function handler(){
+      inner.style.transition = 'none';
+      inner.style.transform = 'rotateX(0deg)';
+      front.textContent = newVal;
+      void inner.offsetWidth;
+      inner.style.transition = '';
+      inner.removeEventListener('transitionend', handler);
+    }, { once: true });
+  }
 
   function partOfDay(hour){
-    if (hour >= 5 && hour < 12)  return { text: "morning", icon: sunIcon };
-    if (hour >= 12 && hour < 17) return { text: "afternoon", icon: sunIcon };
-    if (hour >= 17 && hour < 21) return { text: "evening", icon: duskIcon };
-    return { text: "evening", icon: moonIcon };
+    if (hour >= 5 && hour < 12)  return "morning";
+    if (hour >= 12 && hour < 17) return "afternoon";
+    return "evening";
   }
 
   function render(){
     const now = new Date();
-    const hour = now.getHours();
-    const { text, icon } = partOfDay(hour);
+    let h = now.getHours();
+    const m = now.getMinutes();
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12;
+    if (h === 0) h = 12;
 
-    document.getElementById("greeting").textContent = `Good ${text}, ${NAME}`;
-    document.getElementById("icon").innerHTML = icon;
+    const hh = String(h).padStart(2, "0");
+    const mm = String(m).padStart(2, "0");
+
+    setDigit(document.getElementById("h1"), hh[0]);
+    setDigit(document.getElementById("h2"), hh[1]);
+    setDigit(document.getElementById("m1"), mm[0]);
+    setDigit(document.getElementById("m2"), mm[1]);
+    document.getElementById("ampm").textContent = ampm;
+
+    document.getElementById("greeting").textContent = `Good ${partOfDay(now.getHours())}, ${NAME}`;
 
     const dateStr = now.toLocaleDateString(undefined, {
       weekday: "long",
@@ -166,8 +217,7 @@
   }
 
   render();
-  // Keep it accurate if the embed stays open past a time-of-day boundary or midnight
-  setInterval(render, 60 * 1000);
+  setInterval(render, 1000 * 15);
 </script>
 
 </body>
