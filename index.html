@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greeting Widget</title>
+<style>
+  :root{
+    --bg: #F6F7F9;
+    --card: #FFFFFF;
+    --ink: #23262B;
+    --sub: #8A8F98;
+    --accent: #5B7C99;
+    --accent-soft: #E4EBF1;
+    --line: #E7E9EC;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: transparent;
+  }
+
+  body{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 12px;
+  }
+
+  .card{
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 30px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .card::before{
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--accent);
+  }
+
+  .icon{
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .icon svg{
+    width: 24px;
+    height: 24px;
+  }
+
+  .text{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .greeting{
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .date{
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--sub);
+    letter-spacing: 0.01em;
+  }
+
+  @media (max-width: 360px){
+    .card{ padding: 20px; gap: 14px; }
+    .greeting{ font-size: 17px; }
+    .date{ font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="icon" id="icon"></div>
+    <div class="text">
+      <div class="greeting" id="greeting">Good morning, Maurizio</div>
+      <div class="date" id="date">Loading...</div>
+    </div>
+  </div>
+
+<script>
+  // ---- Customize here ----
+  const NAME = "Maurizio";
+  // -------------------------
+
+  const sunIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="#5B7C99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4.5"></circle>
+    <line x1="12" y1="2.5" x2="12" y2="5"></line>
+    <line x1="12" y1="19" x2="12" y2="21.5"></line>
+    <line x1="4.2" y1="4.2" x2="6" y2="6"></line>
+    <line x1="18" y1="18" x2="19.8" y2="19.8"></line>
+    <line x1="2.5" y1="12" x2="5" y2="12"></line>
+    <line x1="19" y1="12" x2="21.5" y2="12"></line>
+    <line x1="4.2" y1="19.8" x2="6" y2="18"></line>
+    <line x1="18" y1="6" x2="19.8" y2="4.2"></line>
+  </svg>`;
+
+  const duskIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="#5B7C99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17.5 8.5a5.5 5.5 0 0 0-9.9-3.3"></path>
+    <path d="M4 14.5a6 6 0 0 1 11.3-2.8"></path>
+    <line x1="2.5" y1="18" x2="21.5" y2="18"></line>
+    <line x1="5" y1="21" x2="19" y2="21"></line>
+  </svg>`;
+
+  const moonIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="#5B7C99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"></path>
+  </svg>`;
+
+  function partOfDay(hour){
+    if (hour >= 5 && hour < 12)  return { text: "morning", icon: sunIcon };
+    if (hour >= 12 && hour < 17) return { text: "afternoon", icon: sunIcon };
+    if (hour >= 17 && hour < 21) return { text: "evening", icon: duskIcon };
+    return { text: "evening", icon: moonIcon };
+  }
+
+  function render(){
+    const now = new Date();
+    const hour = now.getHours();
+    const { text, icon } = partOfDay(hour);
+
+    document.getElementById("greeting").textContent = `Good ${text}, ${NAME}`;
+    document.getElementById("icon").innerHTML = icon;
+
+    const dateStr = now.toLocaleDateString(undefined, {
+      weekday: "long",
+      month: "long",
+      day: "numeric"
+    });
+    document.getElementById("date").textContent = dateStr;
+  }
+
+  render();
+  // Keep it accurate if the embed stays open past a time-of-day boundary or midnight
+  setInterval(render, 60 * 1000);
+</script>
+
+</body>
+</html>
