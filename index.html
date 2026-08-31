@@ -5,9 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flip Clock Widget</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
-  
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap');
+
   :root{
+    /* ==== GLOBAL SCALE ====
+       Change ONLY this number to resize the entire widget proportionally.
+       1 = current default size. 1.5 = 50% bigger. 0.75 = 25% smaller. */
+    --scale: 1;
+
     --page-bg: #191919;
     --flap: #212121;
     --flap-shade: #1B1B1B;
@@ -27,32 +33,32 @@
   }
 
   body{
-    font-family: 'Noto Serif', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    padding: 20px;
+    padding: calc(20px * var(--scale));
   }
 
   .widget{
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
+    gap: calc(28px * var(--scale));
   }
 
   .display{
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: calc(6px * var(--scale));
   }
 
   .flap{
     position: relative;
-    width: 52px;
-    height: 78px;
+    width: calc(76px * var(--scale));
+    height: calc(114px * var(--scale));
     perspective: 300px;
   }
 
@@ -68,7 +74,7 @@
     position: absolute;
     inset: 0;
     backface-visibility: hidden;
-    border-radius: 4px;
+    border-radius: calc(4px * var(--scale));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -86,10 +92,10 @@
   .face.back{ transform: rotateX(180deg); }
 
   .digit{
-    font-family: 'Noto Serif', sans-serif;
+    font-family: 'Inter', sans-serif;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    font-size: 36px;
+    font-size: calc(54px * var(--scale));
     color: var(--digit);
     letter-spacing: -0.02em;
   }
@@ -99,22 +105,22 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    height: 78px;
-    padding: 0 4px;
+    gap: calc(12px * var(--scale));
+    height: calc(114px * var(--scale));
+    padding: 0 calc(6px * var(--scale));
   }
   .colon span{
-    width: 4px;
-    height: 4px;
+    width: calc(6px * var(--scale));
+    height: calc(6px * var(--scale));
     border-radius: 50%;
     background: var(--sub);
   }
 
   .ampm{
-    margin-left: 8px;
+    margin-left: calc(10px * var(--scale));
     align-self: flex-end;
-    margin-bottom: 6px;
-    font-size: 11px;
+    margin-bottom: calc(10px * var(--scale));
+    font-size: calc(14px * var(--scale));
     font-weight: 500;
     letter-spacing: 0.06em;
     color: var(--sub);
@@ -125,23 +131,19 @@
   }
 
   .greeting{
-    font-size: 15px;
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: calc(22px * var(--scale));
     font-weight: 600;
     color: var(--greeting);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
   }
 
   .subdate{
-    margin-top: 4px;
-    font-size: 12.5px;
+    font-family: 'Source Serif 4', Georgia, serif;
+    margin-top: calc(6px * var(--scale));
+    font-size: calc(16px * var(--scale));
     font-weight: 400;
     color: var(--sub);
-  }
-
-  @media (max-width: 340px){
-    .flap{ width: 42px; height: 64px; }
-    .digit{ font-size: 28px; }
-    .colon{ height: 64px; }
   }
 </style>
 </head>
